@@ -130,7 +130,7 @@ public class AdminPanel {
 
         product.setStock(product.getStock() + amount);
 
-        System.out.println("Stock updated successfully.");
+        System.out.println(product.getName() + " stock: " + product.getStock());
     }
 
     private void setStock() {
@@ -149,7 +149,7 @@ public class AdminPanel {
 
         product.setStock(stock);
 
-        System.out.println("Stock updated successfully.");
+        System.out.println(product.getName() + " stock: " + product.getStock());
     }
 
     private void updatePrice() {

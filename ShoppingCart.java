@@ -101,42 +101,57 @@ public class ShoppingCart {
         return sum;
     }
 
-    public BigDecimal discount() {
-        if (subtotal().compareTo(new BigDecimal("5000.00")) >= 0) {
-            return subtotal()
-                    .multiply(new BigDecimal("0.10"))
-                    .setScale(2, RoundingMode.HALF_UP);
+    // Apply the discount once to the entire order, rounding to the nearest paisa.
+    private static BigDecimal calculateDiscount(BigDecimal subtotal) {
+        if (subtotal.compareTo(new BigDecimal("5000.00")) < 0) {
+            return new BigDecimal("0.00");
         }
+        return subtotal.multiply(new BigDecimal("0.10"))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
 
-        return new BigDecimal("0.00");
+    public BigDecimal discount() {
+        return calculateDiscount(subtotal());
     }
 
     public BigDecimal total() {
-        return subtotal().subtract(discount());
+        BigDecimal amount = subtotal();
+        return amount.subtract(calculateDiscount(amount));
+    }
+
+    private void printTotals(String label) {
+        BigDecimal amount = subtotal();
+        BigDecimal saving = calculateDiscount(amount);
+        System.out.println("Subtotal: Rs. " + amount);
+        System.out.println("Discount (10% from Rs. 5000): Rs. " + saving);
+        System.out.println(label + ": Rs. " + amount.subtract(saving));
+    }
+
+    public void viewFromMenu(InputReader input, Inventory inventory) {
+        reconcile(inventory);
+        display();
+        input.line("Press Enter to return to the main menu...");
     }
 
     public void display() {
         System.out.println("\n===== YOUR CART =====");
 
         if (isEmpty()) {
-            System.out.println("Your cart is empty.");
+            System.out.println("Your cart is empty. Use option 2 to add products.");
             return;
         }
 
+        long units = 0;
         for (CartItem item : items.values()) {
-            System.out.printf(
-                    "%d. %s x %d - Rs. %s%n",
-                    item.getProduct().getId(),
-                    item.getProduct().getName(),
-                    item.getQuantity(),
-                    item.total().toPlainString()
-            );
+            Product product = item.getProduct();
+            units += item.getQuantity();
+            System.out.printf("ID %d | %s | %d x Rs. %s = Rs. %s%n",
+                    product.getId(), product.getName(), item.getQuantity(),
+                    product.getPrice().toPlainString(), item.total().toPlainString());
         }
 
-        System.out.println("--------------------------");
-        System.out.println("Subtotal: Rs. " + subtotal());
-        System.out.println("Discount: Rs. " + discount());
-        System.out.println("Total: Rs. " + total());
+        System.out.println("Total units: " + units);
+        printTotals("Total");
     }
 
     public void addFromMenu(InputReader input, Inventory inventory) {
@@ -246,6 +261,7 @@ public class ShoppingCart {
         }
 
         System.out.println("Cart updated.");
+        display();
     }
 
     public void checkout(InputReader input, Inventory inventory) {
@@ -285,9 +301,7 @@ public class ShoppingCart {
             );
         }
 
-        System.out.println("Subtotal: Rs. " + subtotal());
-        System.out.println("Discount: Rs. " + discount());
-        System.out.println("Amount paid: Rs. " + total());
+        printTotals("Amount paid");
 
         clear();
 

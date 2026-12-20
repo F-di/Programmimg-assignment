@@ -8,6 +8,16 @@ public class Main {
         ShoppingCart cart = new ShoppingCart();
         AdminPanel admin = new AdminPanel(input, inventory, cart);
 
+        // Each menu selection triggers its registered action.
+        Runnable[] actions = {
+            inventory::display,
+            () -> cart.addFromMenu(input, inventory),
+            () -> cart.viewFromMenu(input, inventory),
+            () -> cart.updateFromMenu(input),
+            () -> cart.checkout(input, inventory),
+            admin::open
+        };
+
         try {
             while (true) {
                 System.out.println("\n===== STUDENT STORE =====");
@@ -21,35 +31,12 @@ public class Main {
 
                 int choice = input.number("Choose an option: ", 1, 7);
 
-                switch (choice) {
-                    case 1:
-                        inventory.display();
-                        break;
-
-                    case 2:
-                        cart.addFromMenu(input, inventory);
-                        break;
-
-                    case 3:
-                        cart.display();
-                        break;
-
-                    case 4:
-                        cart.updateFromMenu(input);
-                        break;
-
-                    case 5:
-                        cart.checkout(input, inventory);
-                        break;
-
-                    case 6:
-                        admin.open();
-                        break;
-
-                    case 7:
-                        System.out.println("Thank you for shopping!");
-                        return;
+                if (choice == 7) {
+                    System.out.println("Thank you for shopping!");
+                    return;
                 }
+
+                actions[choice - 1].run();
             }
         } catch (IllegalStateException e) {
             System.out.println("\nInput ended. Closing the store.");
